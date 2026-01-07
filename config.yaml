@@ -1,0 +1,73 @@
+# Configuration for diffusion-based reaction time modeling
+
+# Random seed
+seed: 42
+
+# =============================================================================
+# Diffusion schedule
+# =============================================================================
+diffusion:
+  T: 80                     # Number of diffusion timesteps
+  beta_time_knots: [0, 40, 79]
+  beta_vals: [0.30, 0.08, 0.01]
+
+# =============================================================================
+# Time discretization
+# =============================================================================
+time:
+  dt: 0.06                  # Seconds per timestep (20 ms)
+  tau_offset: 40
+
+# =============================================================================
+# Geometry
+# =============================================================================
+geometry:
+  R_s: 15.0                  # Crossing radius (readout threshold)
+
+# =============================================================================
+# Error distribution
+# =============================================================================
+error:
+  sigma_angular: 0.20       # Std of angular error (radians) ≈ 4.6°
+
+# =============================================================================
+# RT distribution
+# =============================================================================
+rt:
+  gamma_shape: 10.0         # Shape parameter k for Gamma(RT | error)
+
+# =============================================================================
+# Data from Figure 7c (Schneegans & Bays 2016) - extended
+# =============================================================================
+figure_7c:
+  # Euclidean errors in degrees visual angle
+  euclidean_errors_deg: [0.0, 0.5, 1.05, 1.5, 3.0]
+  # Response times in milliseconds
+  rts_ms: [300, 400, 600, 750, 1000]
+  # Radius of stimulus annulus in degrees visual angle
+  R_annulus_deg: 7.5
+
+# =============================================================================
+# Network architecture
+# =============================================================================
+network:
+  time_embed_dim: 16        # Dimension of sinusoidal time embedding
+  hidden_dims: [16, 16, 16]     # Hidden layer dimensions
+  activation: "tanh"        # Activation function
+
+# =============================================================================
+# Training
+# =============================================================================
+training:
+  batch_size: 2048
+  num_steps: 1000000          # Total training steps
+  learning_rate: 7.0e-4
+  plot_every: 5000           # Generate plots every N steps
+  num_trajectories: 16      # Number of trajectories to plot
+
+# =============================================================================
+# Demo
+# =============================================================================
+demo:
+  n_samples: 64000           # Number of samples for demo visualization
+  num_trajectories: 16      # Number of trajectories to plot

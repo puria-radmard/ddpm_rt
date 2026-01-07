@@ -1,0 +1,125 @@
+# Configuration for diffusion-based reaction time modeling (Binary 2AFC)
+# With SAT conditions and symmetric contrast-dependent parameters
+#
+# Contrast is symmetric: parameters at contrast c equal parameters at -c
+# Only positive knots are specified; negative contrasts use |contrast|
+
+# Random seed
+seed: 42
+
+# =============================================================================
+# Diffusion schedule
+# =============================================================================
+diffusion:
+  T: 80                     # Number of diffusion timesteps
+  beta_time_knots: [0, 40, 79]
+  beta_vals: [0.30, 0.08, 0.01]
+
+# =============================================================================
+# Time discretization
+# =============================================================================
+time:
+  dt: 0.05                 # Seconds per timestep (50 ms)
+  tau_offset: 40            # Buffer before RT range begins
+
+# =============================================================================
+# Geometry
+# =============================================================================
+geometry:
+  R_s: 15.0                 # Crossing threshold (boundaries at ±R_s)
+
+# =============================================================================
+# Conditions: SAT levels × |Contrast|
+# 
+# Parameters are symmetric in contrast: params(c) = params(-c)
+# contrast_knots are positive values only, covering (0, 1]
+# Contrast 0 uses the first knot value (lowest contrast)
+# =============================================================================
+conditions:
+  # Positive contrast knots (symmetric around 0)
+  # For contrast c, we use |c| to interpolate
+  contrast_knots: [0.2, 0.4, 0.6, 0.8, 1.0]
+  
+  # 5 SAT levels, each with |contrast|-dependent parameters
+  # Designed to reproduce U-shaped curves from Rafiei & Rahnev (2021)
+  sat_levels:
+    # Level 0: Extremely fast (near chance, very fast RTs)
+    # At extreme speed stress: errors ≈ correct RT, low accuracy
+    - name: "extremely_fast"
+      p_correct: [0.52, 0.54, 0.56, 0.58, 0.62]
+      rt_correct:
+        gamma_shape: [5.0, 5.5, 6.0, 6.5, 7.0]
+        mean_ms: [260, 255, 250, 245, 240]
+      rt_error:
+        gamma_shape: [4.8, 5.2, 5.6, 6.0, 6.5]
+        mean_ms: [258, 253, 248, 244, 240]  # Nearly equal to correct
+    
+    # Level 1: Fast (errors faster than correct)
+    # Speed stress: errors are faster than correct responses
+    - name: "fast"
+      p_correct: [0.58, 0.64, 0.70, 0.76, 0.82]
+      rt_correct:
+        gamma_shape: [6.0, 6.8, 7.5, 8.2, 9.0]
+        mean_ms: [340, 330, 320, 310, 300]
+      rt_error:
+        gamma_shape: [5.5, 6.0, 6.5, 7.0, 7.5]
+        mean_ms: [305, 295, 285, 275, 265]  # Faster than correct
+    
+    # Level 2: Medium (balanced, minimum CV and skewness)
+    # Balanced condition: errors ≈ correct, highest shape parameters
+    - name: "medium"
+      p_correct: [0.65, 0.72, 0.79, 0.85, 0.90]
+      rt_correct:
+        gamma_shape: [9.0, 10.0, 11.0, 12.0, 13.0]  # High shape = low CV/skew
+        mean_ms: [420, 400, 380, 360, 340]
+      rt_error:
+        gamma_shape: [8.5, 9.5, 10.5, 11.5, 12.5]
+        mean_ms: [425, 405, 385, 365, 345]  # Slightly slower
+    
+    # Level 3: Slow (errors slower than correct)
+    # Accuracy emphasis: errors are slower than correct
+    - name: "slow"
+      p_correct: [0.72, 0.80, 0.86, 0.91, 0.95]
+      rt_correct:
+        gamma_shape: [7.5, 8.5, 9.5, 10.5, 11.5]
+        mean_ms: [520, 490, 460, 430, 400]
+      rt_error:
+        gamma_shape: [6.5, 7.5, 8.5, 9.5, 10.5]
+        mean_ms: [580, 545, 510, 475, 440]  # Slower than correct
+    
+    # Level 4: Extremely slow (high accuracy, errors much slower)
+    # Strong accuracy emphasis: very slow errors, high accuracy
+    - name: "extremely_slow"
+      p_correct: [0.78, 0.85, 0.91, 0.95, 0.98]
+      rt_correct:
+        gamma_shape: [6.0, 7.0, 8.0, 9.0, 10.0]  # Lower shape = higher CV/skew
+        mean_ms: [620, 580, 540, 500, 460]
+      rt_error:
+        gamma_shape: [5.0, 6.0, 7.0, 8.0, 9.0]
+        mean_ms: [720, 670, 620, 570, 520]  # Much slower than correct
+
+# =============================================================================
+# Network architecture
+# =============================================================================
+network:
+  time_embed_dim: 16        # Dimension of sinusoidal time embedding
+  sat_embed_dim: 8          # Dimension of learned SAT embedding
+  hidden_dims: [64, 64, 64] # Hidden layer dimensions
+  activation: "tanh"        # Activation function
+
+# =============================================================================
+# Training
+# =============================================================================
+training:
+  batch_size: 2048
+  num_steps: 1000000
+  learning_rate: 7.0e-4
+  plot_every: 5000
+  num_trajectories: 16
+
+# =============================================================================
+# Demo
+# =============================================================================
+demo:
+  n_samples: 64000          # Number of samples for demo visualization
+  num_trajectories: 16      # Number of trajectories to plot
